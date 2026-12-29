@@ -77,10 +77,22 @@ select{background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.
 
 
 <div class="tabs">
-  <button class="tab on" id="tabId" onclick="showTab('id')">🪪 身份生成</button>
+  <button class="tab on" id="tabNote" onclick="showTab('note')">📝 便签</button>
+  <button class="tab" id="tabId" onclick="showTab('id')">🪪 身份生成</button>
   <button class="tab" id="tabAddr" onclick="showTab('addr')">🏠 地址生成</button>
 </div>
-<div class="card" id="panelId">
+<div class="card" id="panelNote">
+  <input id="noteTitle" placeholder="便签标题（选填）" style="width:100%;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:13px 15px;color:#fff;font-size:16px;font-weight:700;margin-bottom:10px">
+  <textarea id="noteBody" placeholder="在这里记东西：账号、密码、验证码、链接……自动保存，关掉页面下次打开还在" style="width:100%;min-height:220px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:15px;color:#eef2ff;font-size:15px;line-height:1.8;resize:vertical;font-family:inherit"></textarea>
+  <div class="meta"><span id="noteStat">0 字</span><span id="noteSaved"></span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+    <button class="btn" onclick="copyNote()">复制便签</button>
+    <button class="btn ghost" onclick="downloadNote()">下载 .txt</button>
+    <button class="btn ghost" onclick="clearNote()">清空</button>
+    <button class="btn ghost" onclick="saveIdentityToNote()">把当前身份存进便签</button>
+  </div>
+</div>
+<div class="card" id="panelId" style="display:none">
   <div style="display:flex;gap:8px;margin-bottom:6px">
     <select id="idLang"><option value="cn">中文身份</option><option value="en">英文身份</option></select>
     <select id="idGender"><option value="">随机性别</option><option value="男">男</option><option value="女">女</option></select>
@@ -177,8 +189,10 @@ newAddr();
 
 // ---- 身份 / 地址生成（虚构测试数据）----
 function showTab(t){
-  $('tabId').classList.toggle('on',t==='id'); $('tabAddr').classList.toggle('on',t==='addr');
-  $('panelId').style.display=t==='id'?'block':'none'; $('panelAddr').style.display=t==='addr'?'block':'none';
+  ['note','id','addr'].forEach(x=>{
+    $('tab'+x[0].toUpperCase()+x.slice(1)).classList.toggle('on',t===x);
+    $('panel'+x[0].toUpperCase()+x.slice(1)).style.display=t===x?'block':'none';
+  });
 }
 const R=a=>a[Math.floor(Math.random()*a.length)];
 const RI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -226,5 +240,43 @@ function genAddr(){
 }
 $('idLang').onchange=genId; $('idGender').onchange=genId; $('addrCountry').onchange=genAddr;
 genId(); genAddr();
+
+// ---- 便签（本机自动保存）----
+const NOTE_KEY='temp-mail-note';
+function noteStat(){
+  const v=$('noteBody').value;
+  $('noteStat').textContent=v.length+' 字 · '+v.split('\n').filter(x=>x.trim()).length+' 行';
+}
+function saveNote(){
+  localStorage.setItem(NOTE_KEY,JSON.stringify({t:$('noteTitle').value,b:$('noteBody').value,at:Date.now()}));
+  $('noteSaved').textContent='已自动保存 '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
+  noteStat();
+}
+function loadNote(){
+  try{ const n=JSON.parse(localStorage.getItem(NOTE_KEY)||'{}');
+    $('noteTitle').value=n.t||''; $('noteBody').value=n.b||'';
+    if(n.at)$('noteSaved').textContent='上次保存 '+new Date(n.at).toLocaleString('zh-CN',{hour12:false});
+  }catch(e){}
+  noteStat();
+}
+function copyNote(){ copyText(($('noteTitle').value?$('noteTitle').value+'\n':'')+$('noteBody').value); }
+function downloadNote(){
+  const blob=new Blob([($('noteTitle').value?$('noteTitle').value+'\n\n':'')+$('noteBody').value],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=($('noteTitle').value||'便签')+'.txt'; a.click(); URL.revokeObjectURL(a.href);
+  toast('✅ 已下载');
+}
+function clearNote(){ if(!confirm('确定清空便签？'))return; $('noteTitle').value=''; $('noteBody').value=''; saveNote(); toast('已清空'); }
+function saveIdentityToNote(){
+  const rows=[...document.querySelectorAll('#idList .kv')].map(e=>e.querySelector('.k').textContent+'：'+e.querySelector('.v').textContent);
+  const arows=[...document.querySelectorAll('#addrList .kv')].map(e=>e.querySelector('.k').textContent+'：'+e.querySelector('.v').textContent);
+  const block='【身份】\n'+rows.join('\n')+'\n【地址】\n'+arows.join('\n')+'\n';
+  $('noteBody').value=($('noteBody').value?$('noteBody').value+'\n':'')+block;
+  saveNote(); showTab('note'); toast('✅ 身份和地址已存进便签');
+}
+$('noteTitle').addEventListener('input',saveNote);
+$('noteBody').addEventListener('input',saveNote);
+loadNote();
+
 
 </script></body></html>
