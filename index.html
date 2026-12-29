@@ -42,8 +42,8 @@ h2 small{color:#9fb0d8;font-weight:400;font-size:13px}
 .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(80px);background:#16213f;border:1px solid rgba(255,255,255,.25);color:#fff;padding:12px 22px;border-radius:999px;font-size:14px;transition:.25s;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .toast.show{transform:translateX(-50%)}
 
-.tabs{display:flex;gap:8px;margin:26px 0 14px}
-.tab{flex:1;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#cfe0ff;font-size:15px;font-weight:700;cursor:pointer}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 14px}
+.tab{flex:1 1 30%;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#cfe0ff;font-size:15px;font-weight:700;cursor:pointer}
 .tab.on{background:linear-gradient(90deg,#2f7bff,#1fc8a9);color:#fff;border-color:transparent}
 .kv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px}
 .kv:last-child{border-bottom:0}
@@ -80,6 +80,43 @@ select{background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.
   <button class="tab on" id="tabNote" onclick="showTab('note')">📝 便签</button>
   <button class="tab" id="tabId" onclick="showTab('id')">🪪 身份生成</button>
   <button class="tab" id="tabAddr" onclick="showTab('addr')">🏠 地址生成</button>
+  <button class="tab" id="tabPwd" onclick="showTab('pwd')">🔑 密码</button>
+  <button class="tab" id="tabQr" onclick="showTab('qr')">🔳 二维码</button>
+  <button class="tab" id="tabBox" onclick="showTab('box')">🧰 工具箱</button>
+</div>
+<div class="card" id="panelPwd" style="display:none">
+  <div class="kv"><span class="k">长度</span><span class="v"><input type="range" id="pwdLen" min="6" max="40" value="16" style="vertical-align:middle"> <span id="pwdLenV">16</span></span></div>
+  <div class="kv"><span class="k">包含</span><span class="v" style="font-size:14px">
+    <label><input type="checkbox" id="pwdUpper" checked> 大写</label>
+    <label><input type="checkbox" id="pwdLower" checked> 小写</label>
+    <label><input type="checkbox" id="pwdNum" checked> 数字</label>
+    <label><input type="checkbox" id="pwdSym" checked> 符号</label></span></div>
+  <div id="pwdList"></div>
+  <button class="btn genBtn" onclick="genPwds()">🔄 生成 5 个密码</button>
+</div>
+<div class="card" id="panelQr" style="display:none">
+  <textarea id="qrText" placeholder="输入网址或文字，生成二维码" style="width:100%;min-height:80px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:14px;color:#eef2ff;font-size:15px;line-height:1.7;resize:vertical;font-family:inherit"></textarea>
+  <button class="btn genBtn" onclick="genQr()">生成二维码</button>
+  <div id="qrOut" style="text-align:center;margin-top:18px"></div>
+</div>
+<div class="card" id="panelBox" style="display:none">
+  <h2 style="margin-top:2px">UUID 生成</h2>
+  <div id="uuidList"></div>
+  <button class="btn ghost genBtn" onclick="genUuids()">🔄 生成 3 个 UUID</button>
+  <h2>时间戳转换</h2>
+  <div class="kv"><span class="k">当前时间戳</span><span class="v" id="nowTs"></span><button onclick="copyText(document.getElementById('nowTs').textContent)">复制</button></div>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+    <input id="tsIn" placeholder="输入时间戳（秒）" inputmode="numeric" style="flex:1;min-width:160px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:12px;color:#fff;font-size:15px">
+    <button class="btn" onclick="tsToDate()">转日期</button>
+  </div>
+  <div class="kv" id="tsOut" style="display:none"><span class="k">结果</span><span class="v"></span></div>
+  <h2>Base64 编解码</h2>
+  <textarea id="b64In" placeholder="输入文字" style="width:100%;min-height:70px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:14px;color:#eef2ff;font-size:15px;line-height:1.7;resize:vertical;font-family:inherit"></textarea>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button class="btn" style="flex:1" onclick="b64Enc()">编码</button>
+    <button class="btn ghost" style="flex:1" onclick="b64Dec()">解码</button>
+  </div>
+  <div class="kv" id="b64Out" style="display:none"><span class="k">结果</span><span class="v" style="font-size:13px"></span><button onclick="copyText(document.querySelector('#b64Out .v').textContent)">复制</button></div>
 </div>
 <div class="card" id="panelNote">
   <input id="noteTitle" placeholder="便签标题（选填）" style="width:100%;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:13px 15px;color:#fff;font-size:16px;font-weight:700;margin-bottom:10px">
@@ -189,7 +226,7 @@ newAddr();
 
 // ---- 身份 / 地址生成（虚构测试数据）----
 function showTab(t){
-  ['note','id','addr'].forEach(x=>{
+  ['note','id','addr','pwd','qr','box'].forEach(x=>{
     $('tab'+x[0].toUpperCase()+x.slice(1)).classList.toggle('on',t===x);
     $('panel'+x[0].toUpperCase()+x.slice(1)).style.display=t===x?'block':'none';
   });
@@ -277,6 +314,44 @@ function saveIdentityToNote(){
 $('noteTitle').addEventListener('input',saveNote);
 $('noteBody').addEventListener('input',saveNote);
 loadNote();
+
+// ---- 密码 / 二维码 / 工具箱 ----
+function genPwds(){
+  const len=+$('pwdLen').value; $('pwdLenV').textContent=len;
+  let pool='';
+  if($('pwdUpper').checked)pool+='ABCDEFGHJKLMNPQRSTUVWXYZ';
+  if($('pwdLower').checked)pool+='abcdefghijkmnpqrstuvwxyz';
+  if($('pwdNum').checked)pool+='23456789';
+  if($('pwdSym').checked)pool+='!@#$%^&*_-+=';
+  if(!pool){toast('至少勾一种字符');return}
+  const rows=[];
+  for(let i=0;i<5;i++){ let s=''; const a=new Uint32Array(len); crypto.getRandomValues(a);
+    for(let j=0;j<len;j++)s+=pool[a[j]%pool.length];
+    rows.push(['密码 '+(i+1),s]); }
+  $('pwdList').innerHTML=kvRows(rows);
+}
+$('pwdLen').addEventListener('input',genPwds);
+['pwdUpper','pwdLower','pwdNum','pwdSym'].forEach(id=>$(id).addEventListener('change',genPwds));
+function genQr(){
+  const t=$('qrText').value.trim(); if(!t){toast('先输入网址或文字');return}
+  const url='https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=12&data='+encodeURIComponent(t);
+  $('qrOut').innerHTML='<img src="'+url+'" alt="二维码" style="width:240px;height:240px;border-radius:14px;background:#fff;padding:8px"><div style="margin-top:12px"><a class="btn" style="display:inline-block;text-decoration:none" href="'+url+'" download="qrcode.png" target="_blank">下载二维码</a></div>';
+}
+function genUuids(){
+  const rows=[1,2,3].map(i=>['UUID '+i,crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&0x3|0x8)).toString(16)})]);
+  $('uuidList').innerHTML=kvRows(rows);
+}
+setInterval(()=>{ const e=$('nowTs'); if(e)e.textContent=Math.floor(Date.now()/1000); },1000);
+function tsToDate(){
+  const v=parseInt($('tsIn').value.trim()); if(!v){toast('输入时间戳');return}
+  const ms=v>1e12?v:v*1000;
+  $('tsOut').style.display='flex';
+  $('tsOut').querySelector('.v').textContent=new Date(ms).toLocaleString('zh-CN',{hour12:false});
+}
+function b64Enc(){ try{ $('b64Out').style.display='flex'; $('b64Out').querySelector('.v').textContent=btoa(unescape(encodeURIComponent($('b64In').value))); }catch(e){toast('编码失败')} }
+function b64Dec(){ try{ $('b64Out').style.display='flex'; $('b64Out').querySelector('.v').textContent=decodeURIComponent(escape(atob($('b64In').value.trim()))); }catch(e){toast('解码失败，不是有效的 Base64')} }
+genPwds(); genUuids();
+
 
 
 </script></body></html>
