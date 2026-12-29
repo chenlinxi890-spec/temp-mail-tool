@@ -41,6 +41,17 @@ h2 small{color:#9fb0d8;font-weight:400;font-size:13px}
 .foot{text-align:center;color:#66779f;font-size:12px;margin-top:34px;line-height:1.9}
 .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(80px);background:#16213f;border:1px solid rgba(255,255,255,.25);color:#fff;padding:12px 22px;border-radius:999px;font-size:14px;transition:.25s;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .toast.show{transform:translateX(-50%)}
+
+.tabs{display:flex;gap:8px;margin:26px 0 14px}
+.tab{flex:1;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#cfe0ff;font-size:15px;font-weight:700;cursor:pointer}
+.tab.on{background:linear-gradient(90deg,#2f7bff,#1fc8a9);color:#fff;border-color:transparent}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px}
+.kv:last-child{border-bottom:0}
+.kv .k{color:#9fb0d8;white-space:nowrap}
+.kv .v{font-weight:700;text-align:right;word-break:break-all}
+.kv button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:13px;white-space:nowrap}
+.genBtn{width:100%;margin-top:16px}
+select{background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px;font-size:14px}
 </style></head><body><div class="wrap">
 <div class="logo">📮 <span>临时邮箱</span></div>
 <div class="sub">秒生成一次性邮箱 · 实时收信 · 真实邮箱不外泄</div>
@@ -64,6 +75,26 @@ h2 small{color:#9fb0d8;font-weight:400;font-size:13px}
   <div id="rbody"></div>
 </div>
 
+
+<div class="tabs">
+  <button class="tab on" id="tabId" onclick="showTab('id')">🪪 身份生成</button>
+  <button class="tab" id="tabAddr" onclick="showTab('addr')">🏠 地址生成</button>
+</div>
+<div class="card" id="panelId">
+  <div style="display:flex;gap:8px;margin-bottom:6px">
+    <select id="idLang"><option value="cn">中文身份</option><option value="en">英文身份</option></select>
+    <select id="idGender"><option value="">随机性别</option><option value="男">男</option><option value="女">女</option></select>
+  </div>
+  <div id="idList"></div>
+  <button class="btn genBtn" onclick="genId()">🔄 重新生成身份</button>
+</div>
+<div class="card" id="panelAddr" style="display:none">
+  <div style="display:flex;gap:8px;margin-bottom:6px">
+    <select id="addrCountry"><option value="cn">中国地址</option><option value="us">美国地址</option><option value="jp">日本地址</option></select>
+  </div>
+  <div id="addrList"></div>
+  <button class="btn genBtn" onclick="genAddr()">🔄 重新生成地址</button>
+</div>
 <div class="feats">
   <div class="feat"><b>⚡</b>秒生成<br>打开即有地址</div>
   <div class="feat"><b>🛡️</b>防骚扰<br>真实邮箱不外泄</div>
@@ -87,7 +118,7 @@ async function newAddr(){
   try{
     const d=await api({f:'get_email_address'});
     sid=d.sid_token; addr=d.email_addr; seq=0; mails=[]; remain=3600;
-    $('addr').textContent=addr; render();
+    $('addr').textContent=addr; render(); if(window.genId)genId();
     $('status').textContent='已连接，等待邮件…';
     startPoll();
   }catch(e){ $('status').textContent='生成失败，点「换一个」重试'; }
@@ -143,4 +174,57 @@ $('copyBtn').onclick=async()=>{
 };
 $('newBtn').onclick=newAddr;
 newAddr();
+
+// ---- 身份 / 地址生成（虚构测试数据）----
+function showTab(t){
+  $('tabId').classList.toggle('on',t==='id'); $('tabAddr').classList.toggle('on',t==='addr');
+  $('panelId').style.display=t==='id'?'block':'none'; $('panelAddr').style.display=t==='addr'?'block':'none';
+}
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const RI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function copyText(t){navigator.clipboard&&navigator.clipboard.writeText(t);toast('✅ 已复制：'+t)}
+function kvRows(rows){return rows.map(r=>'<div class="kv"><span class="k">'+r[0]+'</span><span class="v">'+esc(r[1])+'</span><button onclick="copyText(\''+String(r[1]).replace(/'/g,"\\'")+'\')">复制</button></div>').join('')}
+const CN_SUR='王李张刘陈杨黄赵吴周徐孙胡朱高林何郭马罗梁宋郑谢韩唐冯于董萧程曹袁邓许傅沈曾彭吕苏卢蒋蔡贾丁魏薛叶阎余潘杜戴夏钟汪田任姜范方石姚谭廖邹熊金陆郝孔白崔康毛邱秦江史顾侯邵孟龙万段雷钱汤尹黎易常武莫贺赖龚文'.split('');
+const CN_M='伟强磊洋勇杰涛明超秀英华建国志强晓明子涵浩然宇轩一鸣天宇文博思远嘉豪俊杰子睿晨阳泽宇'.match(/../g);
+const CN_F='芳娜敏静丽艳娟玲桂英玉萍红梅雪婷慧欣怡子萱雨桐思雨可馨一诺欣妍诗涵语桐梦琪'.match(/../g);
+const EN_M=['James','John','Robert','Michael','William','David','Richard','Joseph','Thomas','Charles','Daniel','Matthew','Anthony','Mark','Donald','Steven','Paul','Andrew','Kevin','Brian'];
+const EN_F=['Mary','Patricia','Jennifer','Linda','Elizabeth','Barbara','Susan','Jessica','Sarah','Karen','Nancy','Lisa','Betty','Margaret','Sandra','Ashley','Kimberly','Emily','Michelle','Amanda'];
+const EN_L=['Smith','Johnson','Williams','Brown','Jones','Garcia','Miller','Davis','Rodriguez','Martinez','Hernandez','Lopez','Gonzalez','Wilson','Anderson','Thomas','Taylor','Moore','Jackson','Martin'];
+function genPass(){const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';let s='';for(let i=0;i<14;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+function genId(){
+  const lang=$('idLang').value; let g=$('idGender').value||R(['男','女']);
+  const y=RI(1975,2005),mo=RI(1,12),d=RI(1,28);
+  const birth=y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  const age=new Date().getFullYear()-y;
+  let name,user;
+  if(lang==='cn'){ name=R(CN_SUR)+R(g==='男'?CN_M:CN_F); }
+  else{ name=R(g==='男'?EN_M:EN_F)+' '+R(EN_L); }
+  user=(lang==='cn'?('user'+RI(10000,99999)):name.toLowerCase().replace(' ','.')+RI(10,99));
+  const rows=[['姓名',name],['性别',g],['生日',birth],['年龄',age+' 岁'],['用户名',user],
+    ['临时邮箱',addr||'生成中…'],['随机密码',genPass()]];
+  $('idList').innerHTML=kvRows(rows);
+}
+const CN_CITY=[['北京市','北京市','100000'],['上海市','上海市','200000'],['广东省','深圳市','518000'],['广东省','广州市','510000'],['江苏省','南京市','210000'],['江苏省','苏州市','215000'],['浙江省','杭州市','310000'],['四川省','成都市','610000'],['湖北省','武汉市','430000'],['陕西省','西安市','710000'],['山东省','青岛市','266000'],['福建省','厦门市','361000']];
+const CN_ROAD=['中山路','人民路','解放路','建设路','和平路','长江路','黄河路','科技路','创业路','幸福路','光明路','文化路'];
+const CN_DIST=['朝阳区','海淀区','浦东新区','南山区','天河区','西湖区','武侯区','江汉区','雁塔区','市南区','思明区','姑苏区'];
+const US_CITY=[['New York','NY','10001'],['Los Angeles','CA','90001'],['Chicago','IL','60601'],['Houston','TX','77001'],['Seattle','WA','98101'],['Boston','MA','02101'],['Denver','CO','80201'],['Miami','FL','33101']];
+const US_ST=['Main St','Oak Ave','Maple Dr','Cedar Ln','Elm St','Washington Ave','Lincoln Blvd','Park Ave'];
+const JP_CITY=[['東京都','新宿区','160-0022'],['大阪府','大阪市北区','530-0001'],['愛知県','名古屋市中区','460-0008'],['福岡県','福岡市博多区','812-0011'],['北海道','札幌市中央区','060-0001']];
+function genAddr(){
+  const c=$('addrCountry').value; let rows;
+  if(c==='cn'){ const [p,city,zip]=R(CN_CITY);
+    const full=p+city+R(CN_DIST)+R(CN_ROAD)+RI(1,999)+'号'+RI(1,30)+'栋'+RI(101,2504)+'室';
+    rows=[['国家','中国'],['省份',p],['城市',city],['详细地址',full],['邮编',zip]];
+  }else if(c==='us'){ const [city,st,zip]=R(US_CITY);
+    const full=RI(100,9999)+' '+R(US_ST)+', '+city+', '+st+' '+zip;
+    rows=[['国家','United States'],['城市',city],['州',st],['详细地址',full],['邮编 ZIP',zip]];
+  }else{ const [p,city,zip]=R(JP_CITY);
+    const full=p+city+RI(1,9)+'丁目'+RI(1,30)+'-'+RI(1,30);
+    rows=[['国家','日本'],['都道府県',p],['市区町村',city],['详细地址',full],['邮便番号',zip]];
+  }
+  $('addrList').innerHTML=kvRows(rows);
+}
+$('idLang').onchange=genId; $('idGender').onchange=genId; $('addrCountry').onchange=genAddr;
+genId(); genAddr();
+
 </script></body></html>
