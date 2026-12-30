@@ -77,7 +77,7 @@ label{color:#9fb0d8;font-size:14px}
   <div class="price">$3<span style="font-size:15px;color:#9fb0d8"> / 30 days, one-time</span></div>
   <p style="color:#b9c8ea;font-size:14px;line-height:1.8">Unlimited files · Batch processing · No daily limit<br>Pay by card / Apple Pay or crypto — activates automatically after payment</p>
   <div class="row" style="justify-content:center">
-    <a id="payCard" class="btn" style="background:linear-gradient(90deg,#ff9a2e,#ffb02e);color:#4a2c00;text-decoration:none" href="#" target="_blank" rel="noopener">Pay with Apple Pay / Card</a>
+    <a id="payCard" class="btn" style="background:linear-gradient(90deg,#ff9a2e,#ffb02e);color:#4a2c00;text-decoration:none" href="https://pancake.waffo.ai/store/xiaomeng-vpn-h3up0a6i/product/PROD_2IJ5VwFqp4Hj4sRht0WNZl?type=onetime&currency=USD" target="_blank" rel="noopener">Pay with Apple Pay / Card</a>
     <button class="btn" id="payCrypto">Pay with Crypto</button>
   </div>
   <p style="color:#9fb0d8;font-size:13px;margin-top:16px">Already paid? Enter your order ID and payment email to activate:</p>
@@ -221,10 +221,14 @@ $('pdfGo').onclick=async()=>{
 
 const API='https://xiaomeng.loc.cc';
 $('payCrypto').onclick=async()=>{
+  const em=$('claimEmail').value.trim()||prompt('Enter your email for the order (used to activate Pro after payment):');
+  if(!em)return;
+  $('claimEmail').value=em;
   try{
-    const r=await fetch(API+'/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan_id:'convert-pro-30d'})});
+    const r=await fetch(API+'/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan_id:'convert-pro-30d',contact:em})});
     const d=await r.json();
-    const url=d.pay_url||d.invoice_url||d.url||d.checkout_url;
+    const url=d.invoice_url||d.pay_url||d.url||d.checkout_url;
+    if(d.order_id){$('claimOrder').value=d.order_id;localStorage.setItem('pro-order',d.order_id)}
     if(url)location.href=url; else toast('Checkout not ready yet, try card payment');
   }catch(e){toast('Checkout not ready yet, try card payment')}
 };
@@ -235,7 +239,7 @@ $('claimBtn').onclick=async()=>{
   try{
     const r=await fetch(API+'/api/order-query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:oid,contact:em})});
     const d=await r.json();
-    const until=d.pro_until||d.expires_at||(d.activation_code?Date.now()+30*864e5:0);
+    const until=d.activation_expires_at?d.activation_expires_at*1000:(d.pro_until||d.expires_at||(d.activation_code?Date.now()+30*864e5:0));
     if(d.activation_code||until){
       localStorage.setItem('pro-until',typeof until==='number'?until:Date.parse(until));
       if(d.activation_code)localStorage.setItem('pro-code',d.activation_code);
