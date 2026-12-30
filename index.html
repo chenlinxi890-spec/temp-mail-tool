@@ -615,10 +615,10 @@ $('pdfGo').onclick=async()=>{
   $('pdfGo').disabled=false;$('pdfGo').textContent='Run';
 };
 
-const API='https://xiaomeng.loc.cc';
+const CVAPI='https://xiaomeng.loc.cc';
 $('payCrypto').onclick=async()=>{
   try{
-    const r=await fetch(API+'/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan_id:'convert-pro-30d'})});
+    const r=await fetch(CVAPI+'/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan_id:'convert-pro-30d'})});
     const d=await r.json();
     const url=d.pay_url||d.invoice_url||d.url||d.checkout_url;
     if(url)location.href=url; else toast('Checkout not ready yet, try card payment');
@@ -629,7 +629,7 @@ $('claimBtn').onclick=async()=>{
   if(!oid||!em)return toast('Enter order ID and payment email');
   $('claimBtn').disabled=true;
   try{
-    const r=await fetch(API+'/api/order-query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:oid,contact:em})});
+    const r=await fetch(CVAPI+'/api/order-query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:oid,contact:em})});
     const d=await r.json();
     const until=d.pro_until||d.expires_at||(d.activation_code?Date.now()+30*864e5:0);
     if(d.activation_code||until){
