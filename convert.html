@@ -33,7 +33,11 @@ label{color:#9fb0d8;font-size:14px}
 </style></head><body><div class="wrap">
 <h1>🖼️ Image <span>Converter</span></h1>
 <div class="sub">Compress & convert PNG · JPG · WebP in your browser.<br>100% private — files never leave your device.</div>
-<div class="card">
+<div class="row" style="justify-content:center;margin-bottom:16px">
+<button class="btn tab" data-t="img">🖼️ Image Tools</button>
+<button class="btn tab" data-t="pdf" style="background:rgba(255,255,255,.12)">📄 PDF Tools</button>
+</div>
+<div class="card" id="tab-img">
   <div class="drop" id="drop"><div class="big">📁</div><b>Drop images here or click to choose</b><p>Multiple files supported · Free: <span id="left"></span> conversions today</p></div>
   <input type="file" id="picker" accept="image/*" multiple hidden>
   <div class="row">
@@ -43,9 +47,30 @@ label{color:#9fb0d8;font-size:14px}
     <input type="range" id="quality" min="10" max="100" value="80">
     <label>Max width</label>
     <select id="maxW"><option value="0">Original</option><option value="1920">1920px</option><option value="1280">1280px</option><option value="800">800px</option></select>
+    <label>Rotate</label>
+    <select id="rotate"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select>
+    <label><input type="checkbox" id="flip"> Flip</label>
+    <label><input type="checkbox" id="gray"> B&W</label>
+    <input id="wm" placeholder="Watermark text (optional)" style="background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:11px;font-size:14px;min-width:170px">
     <button class="btn" id="goBtn" disabled>Convert</button>
   </div>
   <div id="list"></div>
+</div>
+<div class="card" id="tab-pdf" hidden>
+  <h3 style="margin-bottom:6px">📄 PDF Tools</h3>
+  <p style="color:#9fb0d8;font-size:14px;line-height:1.7;margin-bottom:14px">Merge PDFs · Split PDF · Images to PDF · PDF to Images. All processed in your browser, nothing uploaded.</p>
+  <div class="row">
+    <select id="pdfMode">
+      <option value="merge">Merge PDFs</option>
+      <option value="split">Split PDF (every page)</option>
+      <option value="img2pdf">Images → PDF</option>
+      <option value="pdf2img">PDF → Images (PNG)</option>
+    </select>
+    <button class="btn" id="pdfPick">Choose files</button>
+    <button class="btn" id="pdfGo" disabled>Run</button>
+  </div>
+  <input type="file" id="pdfFiles" multiple hidden>
+  <div id="pdfList"></div>
 </div>
 <div class="card pro">
   <div style="font-size:15px;color:#ffd98a;font-weight:700">⭐ PRO — Unlimited conversions</div>
@@ -58,6 +83,8 @@ label{color:#9fb0d8;font-size:14px}
   <div class="feat"><b>⚡</b>Fast<br>no upload wait</div>
   <div class="feat"><b>🆓</b>Free tier<br>3 conversions/day</div>
   <div class="feat"><b>📱</b>Works on<br>phone & desktop</div>
+  <div class="feat"><b>📄</b>PDF merge<br>split & convert</div>
+  <div class="feat"><b>🔄</b>Rotate · Flip<br>B&W · Watermark</div>
 </div>
 <div class="foot">More free tools: <a href="/" style="color:#4da3ff">Temp Mail · Notepad · Password Generator</a></div>
 </div><div class="toast" id="toast"></div>
@@ -96,10 +123,17 @@ $('goBtn').onclick=async()=>{
       const bmp=await createImageBitmap(f);
       let w=bmp.width,h=bmp.height;
       if(maxW&&w>maxW){h=Math.round(h*maxW/w);w=maxW}
-      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const rot=+$('rotate').value, swap=rot===90||rot===270;
+      const c=document.createElement('canvas');c.width=swap?h:w;c.height=swap?w:h;
       const ctx=c.getContext('2d');
-      if(fmt==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}
-      ctx.drawImage(bmp,0,0,w,h);
+      if(fmt==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)}
+      ctx.translate(c.width/2,c.height/2);ctx.rotate(rot*Math.PI/180);
+      if($('flip').checked)ctx.scale(-1,1);
+      if($('gray').checked)ctx.filter='grayscale(1)';
+      ctx.drawImage(bmp,-w/2,-h/2,w,h);
+      ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';
+      const wm=$('wm').value.trim();
+      if(wm){ctx.font='bold '+Math.max(18,Math.round(c.width/18))+'px sans-serif';ctx.fillStyle='rgba(255,255,255,.55)';ctx.textAlign='right';ctx.fillText(wm,c.width-16,c.height-16)}
       const blob=await new Promise(r=>c.toBlob(r,fmt,q));
       const url=URL.createObjectURL(blob);
       const name=f.name.replace(/\.[^.]+$/,'')+'.'+ext;
@@ -111,5 +145,64 @@ $('goBtn').onclick=async()=>{
   $('list').innerHTML=rows.join('');
   $('goBtn').disabled=false;
   toast('✅ Done');
+};
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.style.background='rgba(255,255,255,.12)');
+  b.style.background=''; $('tab-img').hidden=b.dataset.t!=='img'; $('tab-pdf').hidden=b.dataset.t!=='pdf';
+});
+let pdfSel=[];
+const pdfMode=$('pdfMode'),pdfFiles=$('pdfFiles');
+function pdfAccept(){pdfFiles.accept=pdfMode.value==='img2pdf'?'image/*':'application/pdf'}
+pdfMode.onchange=pdfAccept;pdfAccept();
+$('pdfPick').onclick=()=>pdfFiles.click();
+pdfFiles.onchange=()=>{
+  pdfSel=[...pdfFiles.files];
+  $('pdfList').innerHTML=pdfSel.map(f=>'<div class="file"><b>'+f.name+'</b><span class="meta">'+fmtSize(f.size)+'</span></div>').join('');
+  $('pdfGo').disabled=!pdfSel.length;
+};
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+$('pdfGo').onclick=async()=>{
+  if(left()<=0)return toast('Daily free limit reached — Pro removes the limit');
+  $('pdfGo').disabled=true;$('pdfGo').textContent='Working…';
+  try{
+    const mode=pdfMode.value;
+    if(mode==='pdf2img'){
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const buf=await pdfSel[0].arrayBuffer();
+      const doc=await pdfjsLib.getDocument({data:buf}).promise;
+      for(let i=1;i<=doc.numPages;i++){
+        const page=await doc.getPage(i),vp=page.getViewport({scale:2});
+        const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+        await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+        dl(await new Promise(r=>c.toBlob(r,'image/png')),'page-'+i+'.png');
+      }
+      toast('✅ '+doc.numPages+' pages exported');
+    }else{
+      await loadScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');
+      const {PDFDocument}=PDFLib;
+      if(mode==='merge'){
+        const out=await PDFDocument.create();
+        for(const f of pdfSel){const d=await PDFDocument.load(await f.arrayBuffer());(await out.copyPages(d,d.getPageIndices())).forEach(pg=>out.addPage(pg))}
+        dl(new Blob([await out.save()],{type:'application/pdf'}),'merged.pdf');toast('✅ Merged');
+      }else if(mode==='split'){
+        const d=await PDFDocument.load(await pdfSel[0].arrayBuffer());
+        for(let i=0;i<d.getPageCount();i++){const o=await PDFDocument.create();const[pg]=await o.copyPages(d,[i]);o.addPage(pg);dl(new Blob([await o.save()],{type:'application/pdf'}),'page-'+(i+1)+'.pdf')}
+        toast('✅ Split into '+d.getPageCount()+' files');
+      }else if(mode==='img2pdf'){
+        const out=await PDFDocument.create();
+        for(const f of pdfSel){
+          const bytes=await f.arrayBuffer();
+          let img; try{img=await out.embedJpg(bytes)}catch(e){img=await out.embedPng(bytes)}
+          const pg=out.addPage([img.width,img.height]);pg.drawImage(img,{x:0,y:0,width:img.width,height:img.height});
+        }
+        dl(new Blob([await out.save()],{type:'application/pdf'}),'images.pdf');toast('✅ PDF created');
+      }
+    }
+    localStorage.setItem(todayKey(),used()+1);refreshLeft();
+  }catch(e){toast('Failed: '+e.message)}
+  $('pdfGo').disabled=false;$('pdfGo').textContent='Run';
 };
 </script></body></html>
