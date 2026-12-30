@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Image Converter & Compressor Online — No Upload, Private</title>
+<meta name="description" content="Compress and convert images online for free. PNG, JPG, WebP conversion and resizing right in your browser. Files never leave your device.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#0b1020,#131b36 55%,#0e2a3a);color:#eef2ff;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:32px 16px 60px}
+h1{text-align:center;font-size:32px;margin:14px 0 8px}
+h1 span{background:linear-gradient(90deg,#4da3ff,#37e0b0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:#9fb0d8;margin-bottom:26px;line-height:1.6}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:22px;margin-bottom:16px}
+.drop{border:2px dashed rgba(255,255,255,.3);border-radius:16px;padding:44px 16px;text-align:center;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:#37e0b0;background:rgba(55,224,176,.07)}
+.drop .big{font-size:42px}.drop p{color:#9fb0d8;margin-top:8px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+select,input[type=range]{accent-color:#37e0b0}
+select{background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:11px;font-size:15px}
+label{color:#9fb0d8;font-size:14px}
+.btn{border:0;border-radius:12px;padding:14px 24px;font-size:15px;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(90deg,#2f7bff,#1fc8a9)}
+.btn:disabled{opacity:.45}
+.file{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid rgba(255,255,255,.09);font-size:14px;flex-wrap:wrap}
+.file b{word-break:break-all}.file .meta{color:#9fb0d8;white-space:nowrap}
+.file a{color:#37e0b0;font-weight:700;text-decoration:none;white-space:nowrap}
+.pro{text-align:center;border-color:rgba(255,176,46,.5);background:rgba(255,176,46,.07)}
+.pro .price{font-size:34px;font-weight:800;color:#ffb02e}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.feat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:16px;text-align:center;font-size:13px;color:#b9c8ea;line-height:1.7}
+.feat b{display:block;font-size:22px;margin-bottom:4px}
+.foot{text-align:center;color:#66779f;font-size:12px;margin-top:30px;line-height:1.9}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(80px);background:#16213f;border:1px solid rgba(255,255,255,.25);padding:12px 22px;border-radius:999px;font-size:14px;transition:.25s}
+.toast.show{transform:translateX(-50%)}
+</style></head><body><div class="wrap">
+<h1>🖼️ Image <span>Converter</span></h1>
+<div class="sub">Compress & convert PNG · JPG · WebP in your browser.<br>100% private — files never leave your device.</div>
+<div class="card">
+  <div class="drop" id="drop"><div class="big">📁</div><b>Drop images here or click to choose</b><p>Multiple files supported · Free: <span id="left"></span> conversions today</p></div>
+  <input type="file" id="picker" accept="image/*" multiple hidden>
+  <div class="row">
+    <label>Convert to</label>
+    <select id="fmt"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select>
+    <label>Quality <span id="qVal">80</span>%</label>
+    <input type="range" id="quality" min="10" max="100" value="80">
+    <label>Max width</label>
+    <select id="maxW"><option value="0">Original</option><option value="1920">1920px</option><option value="1280">1280px</option><option value="800">800px</option></select>
+    <button class="btn" id="goBtn" disabled>Convert</button>
+  </div>
+  <div id="list"></div>
+</div>
+<div class="card pro">
+  <div style="font-size:15px;color:#ffd98a;font-weight:700">⭐ PRO — Unlimited conversions</div>
+  <div class="price">$3<span style="font-size:15px;color:#9fb0d8">/month</span></div>
+  <p style="color:#b9c8ea;font-size:14px;line-height:1.8">Unlimited files · Batch download · No daily limit<br>Card / Apple Pay / Crypto accepted</p>
+  <button class="btn" style="margin-top:14px;background:linear-gradient(90deg,#ff9a2e,#ffb02e);color:#4a2c00" onclick="toast('Pro checkout launching soon — free tier is open now')">Go Pro</button>
+</div>
+<div class="feats">
+  <div class="feat"><b>🔒</b>Private<br>processed locally</div>
+  <div class="feat"><b>⚡</b>Fast<br>no upload wait</div>
+  <div class="feat"><b>🆓</b>Free tier<br>3 conversions/day</div>
+  <div class="feat"><b>📱</b>Works on<br>phone & desktop</div>
+</div>
+<div class="foot">More free tools: <a href="/" style="color:#4da3ff">Temp Mail · Notepad · Password Generator</a></div>
+</div><div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let files=[];
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2200)}
+function todayKey(){return 'conv-'+new Date().toISOString().slice(0,10)}
+function used(){return +localStorage.getItem(todayKey())||0}
+function left(){return Math.max(0,3-used())}
+function refreshLeft(){$('left').textContent=left()}
+refreshLeft();
+$('quality').oninput=e=>$('qVal').textContent=e.target.value;
+const drop=$('drop'),picker=$('picker');
+drop.onclick=()=>picker.click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');addFiles(e.dataTransfer.files)};
+picker.onchange=()=>addFiles(picker.files);
+function fmtSize(n){return n>1048576?(n/1048576).toFixed(2)+' MB':Math.round(n/1024)+' KB'}
+function addFiles(fl){
+  files=[...fl].filter(f=>f.type.startsWith('image/'));
+  if(!files.length)return toast('No image files found');
+  $('list').innerHTML=files.map(f=>'<div class="file"><b>'+f.name+'</b><span class="meta">'+fmtSize(f.size)+'</span><span class="meta">ready</span></div>').join('');
+  $('goBtn').disabled=false;
+}
+$('goBtn').onclick=async()=>{
+  if(left()<=0)return toast('Daily free limit reached — Pro removes the limit');
+  const fmt=$('fmt').value,q=+$('quality').value/100,maxW=+$('maxW').value;
+  const ext=fmt.split('/')[1].replace('jpeg','jpg');
+  $('goBtn').disabled=true;
+  const rows=[];
+  for(const f of files){
+    if(left()<=0){rows.push('<div class="file"><b>'+f.name+'</b><span class="meta">skipped — daily limit</span></div>');continue}
+    try{
+      const bmp=await createImageBitmap(f);
+      let w=bmp.width,h=bmp.height;
+      if(maxW&&w>maxW){h=Math.round(h*maxW/w);w=maxW}
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const ctx=c.getContext('2d');
+      if(fmt==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}
+      ctx.drawImage(bmp,0,0,w,h);
+      const blob=await new Promise(r=>c.toBlob(r,fmt,q));
+      const url=URL.createObjectURL(blob);
+      const name=f.name.replace(/\.[^.]+$/,'')+'.'+ext;
+      localStorage.setItem(todayKey(),used()+1); refreshLeft();
+      const saved=Math.round((1-blob.size/f.size)*100);
+      rows.push('<div class="file"><b>'+name+'</b><span class="meta">'+fmtSize(f.size)+' → '+fmtSize(blob.size)+(saved>0?' (−'+saved+'%)':'')+'</span><a href="'+url+'" download="'+name+'">⬇ Download</a></div>');
+    }catch(e){ rows.push('<div class="file"><b>'+f.name+'</b><span class="meta">failed</span></div>'); }
+  }
+  $('list').innerHTML=rows.join('');
+  $('goBtn').disabled=false;
+  toast('✅ Done');
+};
+</script></body></html>
