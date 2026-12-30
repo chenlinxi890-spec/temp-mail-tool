@@ -198,6 +198,42 @@ input[type=range]{accent-color:#37e0b0}
   <textarea id="hashIn" placeholder="输入文字算哈希" style="width:100%;min-height:60px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:14px;color:#eef2ff;font-size:14px;line-height:1.7;resize:vertical;font-family:inherit"></textarea>
   <button class="btn genBtn" onclick="genHash()">计算 SHA-256</button>
   <div class="kv" id="hashOut" style="display:none"><span class="k">结果</span><span class="v" style="font-size:11px;font-family:monospace"></span><button onclick="copyText(document.querySelector('#hashOut .v').textContent)">复制</button></div>
+  <h2>字数统计</h2>
+  <textarea id="wcIn" placeholder="粘贴文字，实时统计" style="width:100%;min-height:70px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:14px;color:#eef2ff;font-size:14px;line-height:1.7;resize:vertical;font-family:inherit"></textarea>
+  <div class="kv"><span class="k">统计</span><span class="v" id="wcOut">0 字 · 0 词 · 0 行</span></div>
+  <h2>大小写转换</h2>
+  <textarea id="caseIn" placeholder="输入英文文字" style="width:100%;min-height:70px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:14px;color:#eef2ff;font-size:14px;line-height:1.7;resize:vertical;font-family:inherit"></textarea>
+  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+    <button class="btn" style="flex:1" onclick="caseConv('upper')">全大写</button>
+    <button class="btn ghost" style="flex:1" onclick="caseConv('lower')">全小写</button>
+    <button class="btn ghost" style="flex:1" onclick="caseConv('title')">首字母大写</button>
+    <button class="btn ghost" style="flex:1" onclick="copyText(document.getElementById('caseIn').value)">复制</button>
+  </div>
+  <h2>单位换算</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <input id="unitVal" type="number" value="1" style="width:110px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:12px;color:#fff;font-size:15px">
+    <select id="unitFrom"><option value="km">公里 km</option><option value="mi">英里 mi</option><option value="kg">公斤 kg</option><option value="lb">磅 lb</option><option value="c">摄氏 °C</option><option value="f">华氏 °F</option><option value="mb">MB</option><option value="gb">GB</option></select>
+    <span>→</span>
+    <select id="unitTo"><option value="mi">英里 mi</option><option value="km">公里 km</option><option value="lb">磅 lb</option><option value="kg">公斤 kg</option><option value="f">华氏 °F</option><option value="c">摄氏 °C</option><option value="gb">GB</option><option value="mb">MB</option></select>
+    <button class="btn" onclick="unitConv()">换算</button>
+    <span id="unitOut" style="font-size:20px;font-weight:800;color:#37e0b0"></span>
+  </div>
+  <h2>日期差计算</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <input id="dateA" type="date" style="background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:12px;color:#fff;font-size:15px"><span>到</span><input id="dateB" type="date" style="background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:12px;color:#fff;font-size:15px">
+    <button class="btn" onclick="dateDiff()">计算</button>
+    <span id="dateOut" style="font-size:18px;font-weight:800;color:#37e0b0"></span>
+  </div>
+  <h2>密码强度检测</h2>
+  <input id="pwdCheck" type="text" placeholder="输入密码看强度（本地检测不上传）" style="width:100%;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:12px;color:#fff;font-size:15px">
+  <div class="kv"><span class="k">强度</span><span class="v" id="pwdStrength">—</span></div>
+  <h2>文本去重排序</h2>
+  <textarea id="dedupIn" placeholder="一行一条，自动去重并排序" style="width:100%;min-height:70px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:14px;color:#eef2ff;font-size:14px;line-height:1.7;resize:vertical;font-family:inherit"></textarea>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button class="btn" style="flex:1" onclick="dedupLines()">去重排序</button>
+    <button class="btn ghost" style="flex:1" onclick="copyText(document.getElementById('dedupIn').value)">复制结果</button>
+  </div>
+
 </div>
 <div class="card" id="panelPwd" style="display:none">
   <div class="kv"><span class="k">长度</span><span class="v"><input type="range" id="pwdLen" min="6" max="40" value="16" style="vertical-align:middle"> <span id="pwdLenV">16</span></span></div>
@@ -646,4 +682,45 @@ $('claimBtn').onclick=async()=>{
 };
 refreshLeft();
 
+
+$('wcIn').addEventListener('input',()=>{
+  const t=$('wcIn').value;
+  const words=(t.match(/[A-Za-z0-9]+/g)||[]).length+(t.match(/[\u4e00-\u9fa5]/g)||[]).length;
+  $('wcOut').textContent=t.length+' 字 · '+words+' 词 · '+(t?t.split('\n').length:0)+' 行';
+});
+function caseConv(m){
+  const e=$('caseIn');
+  e.value=m==='upper'?e.value.toUpperCase():m==='lower'?e.value.toLowerCase():e.value.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+}
+const UNIT={km:1000,mi:1609.344,kg:1,lb:0.453592,mb:1,gb:1024};
+function unitConv(){
+  const v=+$('unitVal').value||0,f=$('unitFrom').value,t=$('unitTo').value;
+  let r;
+  if(f==='c'&&t==='f')r=v*9/5+32;
+  else if(f==='f'&&t==='c')r=(v-32)*5/9;
+  else if(UNIT[f]&&UNIT[t])r=v*UNIT[f]/UNIT[t];
+  else{$('unitOut').textContent='这两类不能互换';return}
+  $('unitOut').textContent='= '+(Math.round(r*10000)/10000)+' '+t;
+}
+function dateDiff(){
+  const a=$('dateA').value,b=$('dateB').value;
+  if(!a||!b){$('dateOut').textContent='先选两个日期';return}
+  const d=Math.round((new Date(b)-new Date(a))/864e5);
+  $('dateOut').textContent='相差 '+Math.abs(d)+' 天'+(d<0?'（结束更早）':'');
+}
+$('pwdCheck').addEventListener('input',()=>{
+  const v=$('pwdCheck').value;
+  if(!v){$('pwdStrength').textContent='—';return}
+  let score=0;
+  if(v.length>=8)score++;if(v.length>=12)score++;if(v.length>=16)score++;
+  if(/[a-z]/.test(v)&&/[A-Z]/.test(v))score++;
+  if(/\d/.test(v))score++;if(/[^A-Za-z0-9]/.test(v))score++;
+  $('pwdStrength').textContent=['很弱','弱','一般','较强','强','很强','极强'][score]+'（'+score+'/6）';
+});
+function dedupLines(){
+  const lines=$('dedupIn').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const out=[...new Set(lines)].sort((a,b)=>a.localeCompare(b,'zh'));
+  $('dedupIn').value=out.join('\n');
+  toast('✅ '+lines.length+' 行去重后剩 '+out.length+' 行');
+}
 </script></body></html>
