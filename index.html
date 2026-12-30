@@ -97,6 +97,7 @@ input[type=range]{accent-color:#37e0b0}
   <button class="tab" id="tabQr" onclick="showTab('qr')">🔳 二维码</button>
   <button class="tab" id="tabBox" onclick="showTab('box')">🧰 工具箱</button>
   <button class="tab" id="tabMore" onclick="showTab('more')">✨ 更多</button>
+  <button class="tab" id="tabCode" onclick="showTab('code')">📲 接码</button>
 </div>
 <div id="panelConvert" style="display:none">
 <h2 style="margin-top:2px">文件转换 <small>Image &amp; PDF Converter · 本地处理不上传</small></h2>
@@ -163,6 +164,17 @@ input[type=range]{accent-color:#37e0b0}
   <div class="feat"><b>📄</b>PDF merge<br>split & convert</div>
   <div class="feat"><b>🔄</b>Rotate · Flip<br>B&W · Watermark</div>
 </div>
+</div>
+<div class="card" id="panelCode" style="display:none">
+  <h2 style="margin-top:2px">📲 接码 · 验证码提取</h2>
+  <p style="color:#9fb0d8;font-size:14px;line-height:1.8;margin-bottom:12px">临时邮箱收到验证码邮件会自动识别；也可以把短信/邮件内容粘贴进来，一键提取验证码复制。</p>
+  <h2>收件箱里的验证码</h2>
+  <div id="inboxCodes"><div class="empty">暂无验证码<br>用上面的临时邮箱地址注册，验证码邮件到了会自动出现在这里</div></div>
+  <button class="btn genBtn" onclick="scanInboxCodes()">🔄 重新扫描收件箱</button>
+  <h2>粘贴内容提取</h2>
+  <textarea id="codeIn" placeholder="粘贴短信或邮件全文，如：您的验证码是 123456，5分钟内有效" style="width:100%;min-height:80px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:14px;color:#eef2ff;font-size:15px;line-height:1.7;resize:vertical;font-family:inherit"></textarea>
+  <button class="btn genBtn" onclick="extractCodes()">提取验证码</button>
+  <div id="codeOut" style="margin-top:14px"></div>
 </div>
 <div class="card" id="panelMore" style="display:none">
   <h2 style="margin-top:2px">我的 IP</h2>
@@ -377,7 +389,7 @@ newAddr();
 
 // ---- 身份 / 地址生成（虚构测试数据）----
 function showTab(t){
-  ['convert','note','id','addr','pwd','qr','box','more'].forEach(x=>{
+  ['convert','note','id','addr','pwd','qr','box','more','code'].forEach(x=>{
     $('tab'+x[0].toUpperCase()+x.slice(1)).classList.toggle('on',t===x);
     $('panel'+x[0].toUpperCase()+x.slice(1)).style.display=t===x?'block':'none';
   });
@@ -723,4 +735,30 @@ function dedupLines(){
   $('dedupIn').value=out.join('\n');
   toast('✅ '+lines.length+' 行去重后剩 '+out.length+' 行');
 }
+
+function findCodes(text){
+  const t=String(text||'');
+  const found=[];
+  const near=t.match(/(?:验证码|校验码|动态码|code|otp|pin)(?:\s*(?:is|为|是|:|：))?\s*([A-Za-z0-9]{4,8})/gi)||[];
+  near.forEach(m=>{const c=m.match(/([A-Za-z0-9]{4,8})$/);if(c&&/\d/.test(c[1]))found.push(c[1])});
+  (t.match(/\b\d{4,8}\b/g)||[]).forEach(c=>found.push(c));
+  return [...new Set(found)].filter(c=>!/^(19|20)\d{2}$/.test(c));
+}
+function codeButtons(codes,emptyText){
+  if(!codes.length)return '<div class="empty">'+emptyText+'</div>';
+  return codes.map(c=>'<div class="kv"><span class="k">验证码</span><span class="v" style="font-size:26px;letter-spacing:3px;color:#37e0b0">'+c+'</span><button onclick="copyText(\''+c+'\')">复制</button></div>').join('');
+}
+function extractCodes(){
+  const codes=findCodes($('codeIn').value);
+  $('codeOut').innerHTML=codeButtons(codes,'没找到验证码，检查粘贴内容');
+  if(codes.length)toast('✅ 提取到 '+codes.length+' 个验证码');
+}
+function scanInboxCodes(){
+  const codes=[];
+  (typeof mails!=='undefined'?mails:[]).forEach(m=>{
+    findCodes((m.mail_subject||'')+' '+(m.mail_excerpt||'')).forEach(c=>codes.push(c));
+  });
+  $('inboxCodes').innerHTML=codeButtons([...new Set(codes)],'暂无验证码<br>用上面的临时邮箱地址注册，验证码邮件到了会自动出现在这里');
+}
+setInterval(()=>{if(document.getElementById('panelCode').style.display!=='none')scanInboxCodes()},5000);
 </script></body></html>
