@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>临时邮箱 · 一次性邮箱工具</title>
+<title>临时邮箱 · 文件转换 · 免费在线工具</title>
 <meta name="description" content="免费临时邮箱，秒生成一次性邮箱地址，实时收信，保护真实邮箱不被骚扰。">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -52,6 +52,18 @@ h2 small{color:#9fb0d8;font-weight:400;font-size:13px}
 .kv button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:13px;white-space:nowrap}
 .genBtn{width:100%;margin-top:16px}
 select{background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px;font-size:14px}
+
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.drop{border:2px dashed rgba(255,255,255,.3);border-radius:16px;padding:44px 16px;text-align:center;cursor:pointer}
+.drop:hover,.drop.over{border-color:#37e0b0;background:rgba(55,224,176,.07)}
+.drop .big{font-size:42px}.drop p{color:#9fb0d8;margin-top:8px;font-size:14px}
+.file{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid rgba(255,255,255,.09);font-size:14px;flex-wrap:wrap}
+.file b{word-break:break-all}.file .meta{color:#9fb0d8;white-space:nowrap}
+.file a{color:#37e0b0;font-weight:700;text-decoration:none;white-space:nowrap}
+.pro{text-align:center;border-color:rgba(255,176,46,.5);background:rgba(255,176,46,.07);margin-top:16px}
+.pro .price{font-size:34px;font-weight:800;color:#ffb02e}
+label{color:#9fb0d8;font-size:14px}
+input[type=range]{accent-color:#37e0b0}
 </style></head><body><div class="wrap">
 <div class="logo">📮 <span>临时邮箱</span></div>
 <div class="sub">秒生成一次性邮箱 · 实时收信 · 真实邮箱不外泄</div>
@@ -77,6 +89,7 @@ select{background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.
 
 
 <div class="tabs">
+  <button class="tab" id="tabConvert" onclick="showTab('convert')">🖼️ 文件转换</button>
   <button class="tab on" id="tabNote" onclick="showTab('note')">📝 便签</button>
   <button class="tab" id="tabId" onclick="showTab('id')">🪪 身份生成</button>
   <button class="tab" id="tabAddr" onclick="showTab('addr')">🏠 地址生成</button>
@@ -84,6 +97,72 @@ select{background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.
   <button class="tab" id="tabQr" onclick="showTab('qr')">🔳 二维码</button>
   <button class="tab" id="tabBox" onclick="showTab('box')">🧰 工具箱</button>
   <button class="tab" id="tabMore" onclick="showTab('more')">✨ 更多</button>
+</div>
+<div id="panelConvert" style="display:none">
+<h2 style="margin-top:2px">文件转换 <small>Image &amp; PDF Converter · 本地处理不上传</small></h2>
+<div class="row" style="justify-content:center;margin-bottom:16px">
+<button class="btn tab" data-t="img">🖼️ Image Tools</button>
+<button class="btn tab" data-t="pdf" style="background:rgba(255,255,255,.12)">📄 PDF Tools</button>
+</div>
+<div class="card" id="tab-img">
+  <div class="drop" id="drop"><div class="big">📁</div><b>Drop images here or click to choose</b><p>Multiple files supported · Free: <span id="left"></span> conversions today</p></div>
+  <input type="file" id="picker" accept="image/*" multiple hidden>
+  <div class="row">
+    <label>Convert to</label>
+    <select id="fmt"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select>
+    <label>Quality <span id="qVal">80</span>%</label>
+    <input type="range" id="quality" min="10" max="100" value="80">
+    <label>Max width</label>
+    <select id="maxW"><option value="0">Original</option><option value="1920">1920px</option><option value="1280">1280px</option><option value="800">800px</option></select>
+    <label>Rotate</label>
+    <select id="rotate"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select>
+    <label><input type="checkbox" id="flip"> Flip</label>
+    <label><input type="checkbox" id="gray"> B&W</label>
+    <input id="wm" placeholder="Watermark text (optional)" style="background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:11px;font-size:14px;min-width:170px">
+    <button class="btn" id="goBtn" disabled>Convert</button>
+  </div>
+  <div id="cvList"></div>
+</div>
+<div class="card" id="tab-pdf" hidden>
+  <h3 style="margin-bottom:6px">📄 PDF Tools</h3>
+  <p style="color:#9fb0d8;font-size:14px;line-height:1.7;margin-bottom:14px">Merge PDFs · Split PDF · Images to PDF · PDF to Images. All processed in your browser, nothing uploaded.</p>
+  <div class="row">
+    <select id="pdfMode">
+      <option value="merge">Merge PDFs</option>
+      <option value="split">Split PDF (every page)</option>
+      <option value="img2pdf">Images → PDF</option>
+      <option value="pdf2img">PDF → Images (PNG)</option>
+    </select>
+    <button class="btn" id="pdfPick">Choose files</button>
+    <button class="btn" id="pdfGo" disabled>Run</button>
+  </div>
+  <input type="file" id="pdfFiles" multiple hidden>
+  <div id="pdfList"></div>
+</div>
+<div class="card pro">
+  <div style="font-size:15px;color:#ffd98a;font-weight:700">⭐ PRO — Unlimited conversions</div>
+  <div class="price">$3<span style="font-size:15px;color:#9fb0d8"> / 30 days, one-time</span></div>
+  <p style="color:#b9c8ea;font-size:14px;line-height:1.8">Unlimited files · Batch processing · No daily limit<br>Pay by card / Apple Pay or crypto — activates automatically after payment</p>
+  <div class="row" style="justify-content:center">
+    <a id="payCard" class="btn" style="background:linear-gradient(90deg,#ff9a2e,#ffb02e);color:#4a2c00;text-decoration:none" href="#" target="_blank" rel="noopener">Pay with Apple Pay / Card</a>
+    <button class="btn" id="payCrypto">Pay with Crypto</button>
+  </div>
+  <p style="color:#9fb0d8;font-size:13px;margin-top:16px">Already paid? Enter your order ID and payment email to activate:</p>
+  <div class="row" style="justify-content:center">
+    <input id="claimOrder" placeholder="Order ID" style="background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:11px;font-size:14px;min-width:170px">
+    <input id="claimEmail" placeholder="Payment email" style="background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:11px;font-size:14px;min-width:190px">
+    <button class="btn" id="claimBtn">Activate Pro</button>
+  </div>
+  <p id="proStatus" style="font-size:14px;margin-top:12px;color:#37e0b0;font-weight:700"></p>
+</div>
+<div class="feats">
+  <div class="feat"><b>🔒</b>Private<br>processed locally</div>
+  <div class="feat"><b>⚡</b>Fast<br>no upload wait</div>
+  <div class="feat"><b>🆓</b>Free tier<br>3 conversions/day</div>
+  <div class="feat"><b>📱</b>Works on<br>phone & desktop</div>
+  <div class="feat"><b>📄</b>PDF merge<br>split & convert</div>
+  <div class="feat"><b>🔄</b>Rotate · Flip<br>B&W · Watermark</div>
+</div>
 </div>
 <div class="card" id="panelMore" style="display:none">
   <h2 style="margin-top:2px">我的 IP</h2>
@@ -262,7 +341,7 @@ newAddr();
 
 // ---- 身份 / 地址生成（虚构测试数据）----
 function showTab(t){
-  ['note','id','addr','pwd','qr','box','more'].forEach(x=>{
+  ['convert','note','id','addr','pwd','qr','box','more'].forEach(x=>{
     $('tab'+x[0].toUpperCase()+x.slice(1)).classList.toggle('on',t===x);
     $('panel'+x[0].toUpperCase()+x.slice(1)).style.display=t===x?'block':'none';
   });
@@ -414,5 +493,153 @@ async function genHash(){
 
 
 
+
+
+/* 文件转换合并 */
+
+let files=[];
+function todayKey(){return 'conv-'+new Date().toISOString().slice(0,10)}
+function used(){return +localStorage.getItem(todayKey())||0}
+function isPro(){return +(localStorage.getItem('pro-until')||0)>Date.now()}
+function left(){return isPro()?999:Math.max(0,3-used())}
+function refreshLeft(){$('left').textContent=isPro()?'∞ (Pro)':left();
+  const u=+(localStorage.getItem('pro-until')||0);
+  $('proStatus').textContent=u>Date.now()?'✅ Pro active until '+new Date(u).toLocaleDateString():''}
+refreshLeft();
+$('quality').oninput=e=>$('qVal').textContent=e.target.value;
+const drop=$('drop'),picker=$('picker');
+drop.onclick=()=>picker.click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');addFiles(e.dataTransfer.files)};
+picker.onchange=()=>addFiles(picker.files);
+function fmtSize(n){return n>1048576?(n/1048576).toFixed(2)+' MB':Math.round(n/1024)+' KB'}
+function addFiles(fl){
+  files=[...fl].filter(f=>f.type.startsWith('image/'));
+  if(!files.length)return toast('No image files found');
+  $('cvList').innerHTML=files.map(f=>'<div class="file"><b>'+f.name+'</b><span class="meta">'+fmtSize(f.size)+'</span><span class="meta">ready</span></div>').join('');
+  $('goBtn').disabled=false;
+}
+$('goBtn').onclick=async()=>{
+  if(left()<=0)return toast('Daily free limit reached — Pro removes the limit');
+  const fmt=$('fmt').value,q=+$('quality').value/100,maxW=+$('maxW').value;
+  const ext=fmt.split('/')[1].replace('jpeg','jpg');
+  $('goBtn').disabled=true;
+  const rows=[];
+  for(const f of files){
+    if(left()<=0){rows.push('<div class="file"><b>'+f.name+'</b><span class="meta">skipped — daily limit</span></div>');continue}
+    try{
+      const bmp=await createImageBitmap(f);
+      let w=bmp.width,h=bmp.height;
+      if(maxW&&w>maxW){h=Math.round(h*maxW/w);w=maxW}
+      const rot=+$('rotate').value, swap=rot===90||rot===270;
+      const c=document.createElement('canvas');c.width=swap?h:w;c.height=swap?w:h;
+      const ctx=c.getContext('2d');
+      if(fmt==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)}
+      ctx.translate(c.width/2,c.height/2);ctx.rotate(rot*Math.PI/180);
+      if($('flip').checked)ctx.scale(-1,1);
+      if($('gray').checked)ctx.filter='grayscale(1)';
+      ctx.drawImage(bmp,-w/2,-h/2,w,h);
+      ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';
+      const wm=$('wm').value.trim();
+      if(wm){ctx.font='bold '+Math.max(18,Math.round(c.width/18))+'px sans-serif';ctx.fillStyle='rgba(255,255,255,.55)';ctx.textAlign='right';ctx.fillText(wm,c.width-16,c.height-16)}
+      const blob=await new Promise(r=>c.toBlob(r,fmt,q));
+      const url=URL.createObjectURL(blob);
+      const name=f.name.replace(/\.[^.]+$/,'')+'.'+ext;
+      if(!isPro())localStorage.setItem(todayKey(),used()+1); refreshLeft();
+      const saved=Math.round((1-blob.size/f.size)*100);
+      rows.push('<div class="file"><b>'+name+'</b><span class="meta">'+fmtSize(f.size)+' → '+fmtSize(blob.size)+(saved>0?' (−'+saved+'%)':'')+'</span><a href="'+url+'" download="'+name+'">⬇ Download</a></div>');
+    }catch(e){ rows.push('<div class="file"><b>'+f.name+'</b><span class="meta">failed</span></div>'); }
+  }
+  $('cvList').innerHTML=rows.join('');
+  $('goBtn').disabled=false;
+  toast('✅ Done');
+};
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.style.background='rgba(255,255,255,.12)');
+  b.style.background=''; $('tab-img').hidden=b.dataset.t!=='img'; $('tab-pdf').hidden=b.dataset.t!=='pdf';
+});
+let pdfSel=[];
+const pdfMode=$('pdfMode'),pdfFiles=$('pdfFiles');
+function pdfAccept(){pdfFiles.accept=pdfMode.value==='img2pdf'?'image/*':'application/pdf'}
+pdfMode.onchange=pdfAccept;pdfAccept();
+$('pdfPick').onclick=()=>pdfFiles.click();
+pdfFiles.onchange=()=>{
+  pdfSel=[...pdfFiles.files];
+  $('pdfList').innerHTML=pdfSel.map(f=>'<div class="file"><b>'+f.name+'</b><span class="meta">'+fmtSize(f.size)+'</span></div>').join('');
+  $('pdfGo').disabled=!pdfSel.length;
+};
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+$('pdfGo').onclick=async()=>{
+  if(left()<=0)return toast('Daily free limit reached — Pro removes the limit');
+  $('pdfGo').disabled=true;$('pdfGo').textContent='Working…';
+  try{
+    const mode=pdfMode.value;
+    if(mode==='pdf2img'){
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const buf=await pdfSel[0].arrayBuffer();
+      const doc=await pdfjsLib.getDocument({data:buf}).promise;
+      for(let i=1;i<=doc.numPages;i++){
+        const page=await doc.getPage(i),vp=page.getViewport({scale:2});
+        const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+        await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+        dl(await new Promise(r=>c.toBlob(r,'image/png')),'page-'+i+'.png');
+      }
+      toast('✅ '+doc.numPages+' pages exported');
+    }else{
+      await loadScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');
+      const {PDFDocument}=PDFLib;
+      if(mode==='merge'){
+        const out=await PDFDocument.create();
+        for(const f of pdfSel){const d=await PDFDocument.load(await f.arrayBuffer());(await out.copyPages(d,d.getPageIndices())).forEach(pg=>out.addPage(pg))}
+        dl(new Blob([await out.save()],{type:'application/pdf'}),'merged.pdf');toast('✅ Merged');
+      }else if(mode==='split'){
+        const d=await PDFDocument.load(await pdfSel[0].arrayBuffer());
+        for(let i=0;i<d.getPageCount();i++){const o=await PDFDocument.create();const[pg]=await o.copyPages(d,[i]);o.addPage(pg);dl(new Blob([await o.save()],{type:'application/pdf'}),'page-'+(i+1)+'.pdf')}
+        toast('✅ Split into '+d.getPageCount()+' files');
+      }else if(mode==='img2pdf'){
+        const out=await PDFDocument.create();
+        for(const f of pdfSel){
+          const bytes=await f.arrayBuffer();
+          let img; try{img=await out.embedJpg(bytes)}catch(e){img=await out.embedPng(bytes)}
+          const pg=out.addPage([img.width,img.height]);pg.drawImage(img,{x:0,y:0,width:img.width,height:img.height});
+        }
+        dl(new Blob([await out.save()],{type:'application/pdf'}),'images.pdf');toast('✅ PDF created');
+      }
+    }
+    if(!isPro())localStorage.setItem(todayKey(),used()+1);refreshLeft();
+  }catch(e){toast('Failed: '+e.message)}
+  $('pdfGo').disabled=false;$('pdfGo').textContent='Run';
+};
+
+const API='https://xiaomeng.loc.cc';
+$('payCrypto').onclick=async()=>{
+  try{
+    const r=await fetch(API+'/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan_id:'convert-pro-30d'})});
+    const d=await r.json();
+    const url=d.pay_url||d.invoice_url||d.url||d.checkout_url;
+    if(url)location.href=url; else toast('Checkout not ready yet, try card payment');
+  }catch(e){toast('Checkout not ready yet, try card payment')}
+};
+$('claimBtn').onclick=async()=>{
+  const oid=$('claimOrder').value.trim(),em=$('claimEmail').value.trim();
+  if(!oid||!em)return toast('Enter order ID and payment email');
+  $('claimBtn').disabled=true;
+  try{
+    const r=await fetch(API+'/api/order-query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:oid,contact:em})});
+    const d=await r.json();
+    const until=d.pro_until||d.expires_at||(d.activation_code?Date.now()+30*864e5:0);
+    if(d.activation_code||until){
+      localStorage.setItem('pro-until',typeof until==='number'?until:Date.parse(until));
+      if(d.activation_code)localStorage.setItem('pro-code',d.activation_code);
+      refreshLeft();toast('✅ Pro activated — unlimited conversions');
+    }else toast(d.error||'Order not found or not paid yet');
+  }catch(e){toast('Activation service unreachable, try again later')}
+  $('claimBtn').disabled=false;
+};
+refreshLeft();
 
 </script></body></html>
