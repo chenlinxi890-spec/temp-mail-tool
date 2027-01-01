@@ -99,6 +99,7 @@ input[type=range]{accent-color:#37e0b0}
   <button class="tab" id="tabBox" onclick="showTab('box')">🧰 工具箱</button>
   <button class="tab" id="tabMore" onclick="showTab('more')">✨ 更多</button>
   <button class="tab" id="tabCode" onclick="showTab('code')">📲 接码</button>
+  <button class="tab" id="tabSim" onclick="showTab('sim')">🌍 海外卡</button>
 </div>
 <div id="panelConvert" style="display:none">
 <h2 style="margin-top:2px">文件转换 <small>Image &amp; PDF Converter · 本地处理不上传</small></h2>
@@ -176,6 +177,21 @@ input[type=range]{accent-color:#37e0b0}
   <textarea id="codeIn" placeholder="粘贴短信或邮件全文，如：您的验证码是 123456，5分钟内有效" style="width:100%;min-height:80px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:14px;color:#eef2ff;font-size:15px;line-height:1.7;resize:vertical;font-family:inherit"></textarea>
   <button class="btn genBtn" onclick="extractCodes()">提取验证码</button>
   <div id="codeOut" style="margin-top:14px"></div>
+</div>
+<div class="card" id="panelSim" style="display:none">
+  <h2 style="margin-top:2px">🌍 海外卡教程</h2>
+  <p style="color:#9fb0d8;font-size:14px;line-height:1.8;margin-bottom:12px">海外号码长期养号收验证码，教程照着做就行。</p>
+  <h2>giffgaff 英国卡：0月租保号 + WiFi Calling 开法</h2>
+  <h2>这卡干嘛用</h2>
+  <p style="line-height:1.9;font-size:15px">英国号码，长期养着收短信验证码。按量付费选 Pay as you go，没有月租，余额只在发短信、打电话、用流量时扣。国内插卡自动漫游中国移动/联通，收短信不要钱。</p>
+  <h2>激活</h2>
+  <p style="line-height:1.9;font-size:15px">1. 打开 giffgaff.com/activate，输卡背面6位激活码，填邮箱收验证码，设密码（大小写+数字+至少12位）。<br>2. 套餐页拉到底选 Pay as you go，不要选月租套餐。<br>3. 首次最低充 £10：海外银行卡直付，或买官方充值券兑换。£10 够保号很多年。<br>4. 插卡等信号。插卡前先关 iMessage/FaceTime 防偷发国际短信，关数据漫游防 £0.20/MB 流量费，拨 ##002# 关语音信箱。</p>
+  <h2>保号（最重要）</h2>
+  <p style="line-height:1.9;font-size:15px">连续6个月没使用就停号且不能恢复。任做一项算使用：发一条短信（国内发 £0.30）、打一个电话、用一次流量、充一次值。建议每5个月发一条短信，年成本不到 £1。停号前官方会发提醒邮件。</p>
+  <h2>WiFi Calling 开法</h2>
+  <p style="line-height:1.9;font-size:15px">官方口径：WiFi Calling 只支持英国境内，海外不支持。国内有人开通成功，关键是让手机以为在英国：<br>1. iPhone 需 iOS 17.4 以上。设置 → App → 电话 → Wi-Fi 通话 → 打开「在此 iPhone 上使用 Wi-Fi 通话」。<br>2. 连 WiFi，并让网络出口走英国线路（VPN/代理选英国节点），再开关一次飞行模式触发注册。<br>3. 状态栏出现「giffgaff Wi-Fi Calling」即成功。此后打电话发短信按英国本地价，短信 £0.08，比漫游 £0.30 便宜。<br>4. 没成功就换英国节点、重启手机再试。官方不支持海外，此法不保证人人成功；不成功也不影响漫游收短信。</p>
+  <h2>资费速记（国内漫游）</h2>
+  <p style="line-height:1.9;font-size:15px">收短信免费；发短信 £0.30/条；打/接电话 £1/分钟；流量 £0.20/MB（务必关数据漫游）。</p>
 </div>
 <div class="card" id="panelMore" style="display:none">
   <h2 style="margin-top:2px">我的 IP</h2>
@@ -390,7 +406,7 @@ newAddr();
 
 // ---- 身份 / 地址生成（虚构测试数据）----
 function showTab(t){
-  ['convert','note','id','addr','pwd','qr','box','more','code'].forEach(x=>{
+  ['convert','note','id','addr','pwd','qr','box','more','code','sim'].forEach(x=>{
     $('tab'+x[0].toUpperCase()+x.slice(1)).classList.toggle('on',t===x);
     $('panel'+x[0].toUpperCase()+x.slice(1)).style.display=t===x?'block':'none';
   });
